@@ -1,0 +1,271 @@
+.main-dashboard{
+    border: 2px solid #e3e4e5;
+    width: 98%;
+    height: 200px;
+    margin-left: 14px;
+    margin-top: 15px;
+    border-radius: 6px;
+    background: #b5bcc3;
+}
+
+/*  Dashboard Total Start */
+.dashboard-total{
+    border: 2px solid #e3e4e5;
+    width: 30%;
+    height: 165px;
+    margin-left: 14px;
+    margin-top: 15px;
+    border-radius: 6px;
+    background: #4551a9;
+}
+
+.dashboard-total-sub-tot{
+    border-bottom: 2px solid #e3e4e5;
+    width: 108%;
+    height: 70px;
+    margin-left: -12px;
+    margin-right: -43px;
+    border-radius: 6px;
+    background: #4551a9;
+}
+
+.tot-wf{
+    color: white;
+    margin-left: 130px;
+    font-size: 20px;
+    padding-top: 15px;
+    font-weight: 700;
+}
+
+.tot-w{
+    color: white;
+    margin-left: 65px;
+    font-size: 30px;
+    padding-top: 10px;
+    font-weight: 700;
+}
+
+.tot-num{
+    margin-left: 44px;
+    font-size: 30px;
+    font-weight: 700;
+    margin-top: 14px !important;
+}
+
+.tot-text-wireless{
+    margin-left: 50px;
+    color: white;
+    margin-top: -20px;
+}
+
+.tot-f{
+    color: white;
+    margin-left: 65px;
+    font-size: 30px;
+    padding-top: 10px;
+    font-weight: 700;
+}
+
+.tot-text-fiber{
+    margin-left: 65px;
+    color: white;
+    margin-top: -20px;
+}
+
+.dashboard-total-sub-w{
+    border-right: 2px solid #e3e4e5;
+    width: 54%;
+    height: 91px;
+    margin-left: -12px;
+    margin-right: -43px;
+    border-radius: 6px;
+    background: #4551a9;
+}
+
+.dashboard-total-sub-f{
+    border-right: 0px solid #e3e4e5;
+    width: 54%;
+    height: 91px;
+    margin-left: 148px;
+    margin-top: -91px;
+    border-radius: 6px;
+    background: #4551a9;
+}
+/*  Dashboard Total End */
+
+
+/*  Dashboard Inprogress Start */
+.dashboard-inprogress{
+    border: 2px solid #e3e4e5;
+    width: 30%;
+    height: 165px;
+    margin-left: 40px;
+    margin-top: 15px;
+    border-radius: 6px;
+    background: #9d0e92;
+}
+
+
+.dashboard-inp-sub-tot{
+    border-bottom: 2px solid #e3e4e5;
+    width: 108%;
+    height: 70px;
+    margin-left: -12px;
+    margin-right: -43px;
+    border-radius: 6px;
+    background: #9d0e92;
+}
+
+.inp-wf{
+    color: white;
+    margin-left: 105px;
+    font-size: 20px;
+    padding-top: 15px;
+    font-weight: 700;
+}
+
+.inp-num{
+    margin-left: 44px;
+    font-size: 30px;
+    font-weight: 700;
+    margin-top: 14px !important;
+}
+
+.dashboard-inp-sub-w{
+    border-right: 2px solid #e3e4e5;
+    width: 53%;
+    height: 91px;
+    margin-left: -12px;
+    margin-right: -43px;
+    border-radius: 6px;
+    background: #9d0e92;
+}
+
+.inp-w{
+    color: white;
+    margin-left: 65px;
+    font-size: 30px;
+    padding-top: 10px;
+    font-weight: 700;
+}
+
+.inp-text-wireless{
+    margin-left: 50px;
+    color: white;
+    margin-top: -20px;
+}
+
+.dashboard-inp-sub-f{
+    border-right: 0px solid #e3e4e5;
+    width: 54%;
+    height: 91px;
+    margin-left: 148px;
+    margin-top: -91px;
+    border-radius: 6px;
+    background: #9d0e92;
+}
+
+.inp-f{
+    color: white;
+    margin-left: 65px;
+    font-size: 30px;
+    padding-top: 10px;
+    font-weight: 700;
+}
+
+.inp-text-fiber{
+    margin-left: 65px;
+    color: white;
+    margin-top: -20px;
+}
+/*  Dashboard Inprogress End */
+
+/*  Dashboard Completed Start */
+.dashboard-completed{
+    border: 2px solid #e3e4e5;
+    width: 30%;
+    height: 165px;
+    margin-left: 40px;
+    margin-top: 15px;
+    border-radius: 6px;
+    background: #178F12;
+}
+
+.dashboard-com-sub-tot{
+    border-bottom: 2px solid #e3e4e5;
+    width: 108%;
+    height: 70px;
+    margin-left: -12px;
+    margin-right: -43px;
+    border-radius: 6px;
+    background: #178F12;
+}
+
+.com-wf{
+    color: white;
+    margin-left: 102px;
+    font-size: 20px;
+    padding-top: 15px;
+    font-weight: 700;
+}
+
+.com-num{
+    margin-left: 44px;
+    font-size: 30px;
+    font-weight: 700;
+    margin-top: 14px !important;
+}
+
+.dashboard-com-sub-w{
+    border-right: 2px solid #e3e4e5;
+    width: 53%;
+    height: 91px;
+    margin-left: -12px;
+    margin-right: -43px;
+    border-radius: 6px;
+    background: #178F12;
+}
+
+.com-w{
+    color: white;
+    margin-left: 65px;
+    font-size: 30px;
+    padding-top: 10px;
+    font-weight: 700;
+}
+
+.com-text-wireless{
+    margin-left: 50px;
+    color: white;
+    margin-top: -20px;
+}
+
+.dashboard-com-sub-f{
+    border-right: 0px solid #e3e4e5;
+    width: 54%;
+    height: 91px;
+    margin-left: 148px;
+    margin-top: -91px;
+    border-radius: 6px;
+    background: #178F12;
+}
+
+.com-f{
+    color: white;
+    margin-left: 65px;
+    font-size: 30px;
+    padding-top: 10px;
+    font-weight: 700;
+}
+
+.com-text-fiber{
+    margin-left: 65px;
+    color: white;
+    margin-top: -20px;
+}
+
+/*  Dashboard Completed End */
+
+.remove-underline-a-tag{
+    text-decoration: none;
+}

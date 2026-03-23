@@ -1,0 +1,391 @@
+<?php
+########################################################################################
+# ORGANIZATION : SIFY TECHNOLOGIES LIMITED
+# DEVELOPED BY : Ayyanarappan T
+# DATE		   : 05 - JUNE - 2023
+# DESCRIPTION  : Customer Feasibility Action
+# MODULE NAME  : Customer Feasibility
+########################################################################################
+
+ob_start();
+
+ include_once("common.php");
+
+//print_r($_REQUEST); exit;
+session_start();
+include("customer_api_file.php");
+$sessionId  =  $_REQUEST['sessionId'];
+$customer_number = Getcustomer_accountno($sessionId);
+
+$vAction = $_REQUEST['vAction']; 
+
+date_default_timezone_set("Asia/Calcutta");
+if($vAction == 'getstate'){
+
+	$query  =   "select distinct(upper(FUS_CITY )) FUS_CITY from /*ccoss.oracle_tap_city_v*/ fus_city_state_region where upper(FUS_STATE) = '".$_REQUEST['selState']."'  order by FUS_CITY asc";
+	$res_city = DB::ExecuteQuery($query);
+	//print_r($res_city); exit;
+	$html_city ='<option value="">Select </option>';
+	foreach ($res_city as $city) {
+		$sel='';
+		if($_REQUEST['city_name']!='' && $_REQUEST['city_name'] == $city['FUS_CITY']){
+			$sel ="selected='selected'";
+		}
+		$html_city .='<option value="'.$city['FUS_CITY'].'" '.$sel.'> '.$city['FUS_CITY'].'</option>';
+	} 
+	echo json_encode(array('html_city'=>$html_city));
+
+}elseif($vAction == 'PIN'){
+	$pin = $_REQUEST['pincode'];
+	$ll = $_REQUEST['llchked'];
+    $state = $_REQUEST['state'];
+	
+	$spl_sql = "select FPM_PINCODE,FPM_STATE from FUS_PINCODE_MASTER WHERE TRIM(FPM_PINCODE) = '".trim($pin)."' AND FPM_STATE = '".$state."' AND TRIM(FPM_STATUS) = 'Y'";
+	//echo $spl_sql;
+	$listPin =  DB::ExecuteQuery($spl_sql);
+
+	$status = "0";
+	if(count($listPin)==1){
+		
+		$status = "1";
+		//$Response["pincd"]=  trim($listPin[0]["FPM_PINCODE"]);
+	}
+
+	echo json_encode(array('status'=>$status)); 
+}elseif($vAction == 'Check_linkid'){
+
+	//print_r($_REQUEST); exit;
+	$link_id = $_REQUEST['link_id'];
+	$customer_code = $_REQUEST['customer_code'];
+    $customer_name = base64_decode(urldecode($_REQUEST['party_name'])); 
+	//echo $customer_name; exit;
+	$res = DB::ExecuteQuery("select ship_address1    as ADDRESS1,
+               ship_address2    as Address2,
+               ship_address3    as address3,
+			   SHIP_STATE as state,
+               ship_city        city,
+               ship_postal_code postal_code,
+               OPG_ATTRIBUTE2,
+               OPG_ATTRIBUTE3 from apps.sify_cpq_link_det_om_v@fusion2sfa  where link_id = '".$link_id."' AND customer_name='".$customer_name."'");
+
+	 if(empty($res)) 
+        {
+            $res = DB::ExecuteQuery("select ship_address1    as ADDRESS1,
+               ship_address2    as Address2,
+               ship_address3    as address3,
+			   SHIP_STATE as state,
+               ship_city        city,
+               ship_postal_code postal_code,
+               OPG_ATTRIBUTE2,
+              OPG_ATTRIBUTE3 from apps.SIFY_CPQ_LINKS_DETAILS_V@fusion2sfa  where link_id = '".$link_id."' AND customer_name='".$customer_name."'");
+        }
+		
+		 if(empty($res))
+        {
+            $res = DB::ExecuteQuery("select ship_address1    as ADDRESS1,
+               ship_address2    as Address2,
+               ship_address3    as address3,
+			   SHIP_STATE as state,
+               ship_city        city,
+               ship_postal_code postal_code,
+               OPG_ATTRIBUTE2,
+               OPG_ATTRIBUTE3 from apps.SIFY_IB_LINKS_DETAILS_v@fusion2sfa  where link_id = '".$link_id."' AND customer_name='".$customer_name."'");
+        }
+		
+    //  $ress = DB::ExecuteQuery("select  ADDRESS1,
+    //     Address2,
+    //     address3,        
+    //     postal_code,
+    //    OPG_ATTRIBUTE2,
+    //    OPG_ATTRIBUTE3 from fusion_feasi_customer_links_mv where link_id = '".$link_id."' AND customer_code = '".$customer_code."'");  
+
+    $Response = array();
+    $Response["status"] = "Invalid";
+    if(isset($res[0]) && !empty($res[0]))
+    {
+        $Response["status"] = "Success";
+        $Response["address1"]=  $res[0]['ADDRESS1'];    
+        $Response["address2"]	=  $res[0]['ADDRESS2']; 
+        $Response["address3"]	=  $res[0]['ADDRESS3'];
+		$Response["state"]		= strtoupper($res[0]['STATE']); 
+        $Response["city"]		= strtoupper($res[0]['CITY']); 
+        $Response["postal"]		=  $res[0]['POSTAL_CODE']; 
+        $Response["p_bw"]          =  $res[0]['OPG_ATTRIBUTE2'];
+        $Response["p_bw_uom"]      =  ucfirst(strtolower($res[0]['OPG_ATTRIBUTE3'])); 
+    }
+    //print_r($Response); exit;
+    echo json_encode($Response);
+}elseif($vAction == 'auto_search'){
+
+	//print_r($_REQUEST); exit;
+	$link_id = $_REQUEST['term'];
+    $customer_name = base64_decode(urldecode($_REQUEST['party_name'])); 
+	//echo $customer_name; exit;
+	$res = DB::ExecuteQuery("select ship_address1    as ADDRESS1,
+               ship_address2    as Address2,
+               ship_address3    as address3,
+			   SHIP_STATE as state,
+               ship_city        city,
+               ship_postal_code postal_code,
+               OPG_ATTRIBUTE2,
+               OPG_ATTRIBUTE3,link_id from apps.sify_cpq_link_det_om_v@fusion2sfa  where link_id like '".$link_id."%' AND customer_name='".$customer_name."'");
+
+	 if(empty($res)) 
+        {
+            $res = DB::ExecuteQuery("select ship_address1    as ADDRESS1,
+               ship_address2    as Address2,
+               ship_address3    as address3,
+			   SHIP_STATE as state,
+               ship_city        city,
+               ship_postal_code postal_code,
+               OPG_ATTRIBUTE2,
+              OPG_ATTRIBUTE3,link_id from apps.SIFY_CPQ_LINKS_DETAILS_V@fusion2sfa  where link_id like '".$link_id."%' AND customer_name='".$customer_name."'");
+        }
+		
+		 if(empty($res))
+        {
+            $res = DB::ExecuteQuery("select ship_address1    as ADDRESS1,
+               ship_address2    as Address2,
+               ship_address3    as address3,
+			   SHIP_STATE as state,
+               ship_city        city,
+               ship_postal_code postal_code,
+               OPG_ATTRIBUTE2,
+               OPG_ATTRIBUTE3,link_id from apps.SIFY_IB_LINKS_DETAILS_v@fusion2sfa  where link_id like '".$link_id."%' AND customer_name='".$customer_name."'");
+        }
+
+    echo json_encode($res);
+}elseif($vAction == 'customer_form_submit'){
+	extract($_REQUEST);
+	//print_r($_REQUEST); exit;
+	//print_r(array_keys($_REQUEST)); exit;
+
+    /////////////////  Add Customer Table //////////////////////////
+
+    $select_query="SELECT max(FCRC_ID) as fcrc_id FROM fus_conn_req_cust WHERE fcrc_cust_name = '".$customer_name."' AND fcrc_cust_status = 'Y' ";
+	$select_result=DB::ExecuteQuery($select_query);
+
+	if($select_result[0]['FCRC_ID'] == null || $select_result[0]['FCRC_ID'] ==''){
+
+        $reqins_query="insert into fus_conn_req_cust(FCRC_ID,FCRC_REQ_NAME,FCRC_REQ_DATE,FCRC_CUST_NAME,FCRC_CUST_CREATED_BY,FCRC_CUST_CREATE_ON,FCRC_CUST_STATUS,FCRC_CUST_ID,FCRC_CUST_TYPE) values(fus_conn_req_cust_seq.nextval,'customer portal',sysdate,'".$customer_name."','customer portal',sysdate,'Y','".$party_number."','CUST_PORTAL')";
+        DB::ExecuteQuery($reqins_query);
+        
+        $select_query="SELECT max(FCRC_ID) as fcrc_id FROM fus_conn_req_cust WHERE fcrc_cust_name = '".$customer_name."' AND fcrc_cust_status = 'Y'";
+        $select_result=DB::ExecuteQuery($select_query); 
+        $fcrc_id = $select_result[0]['FCRC_ID'];
+	}
+	else{ 
+		$fcrc_id = $select_result[0]['FCRC_ID'];
+	}
+    
+    /////////////////////////////////////////////////////////////////
+    //DateFormat($FCF_SPOKEN_DATE)
+
+    if($LastMile_Type == 'Wireless'){
+        $fcf_localloop_type = 'Wireless';
+        $fcf_flow_status = 37;
+        $fcf_sifyonnet_fiber = '';
+        $fcf_status_fiber = '';
+    }elseif($LastMile_Type == 'Fiber'){
+        $fcf_localloop_type = '';
+        $fcf_flow_status = '';
+        $fcf_sifyonnet_fiber = 'Fiber';
+        $fcf_status_fiber = 37;
+    }elseif($LastMile_Type == 'Both'){
+        if($FCF_NEW_BW <= 12){
+            $fcf_localloop_type = 'Wireless';
+            $fcf_flow_status = 37;
+            $fcf_sifyonnet_fiber = 'Fiber';
+            $fcf_status_fiber = 37;
+        }else{
+            $fcf_sifyonnet_fiber = 'Fiber';
+            $fcf_status_fiber = 37;
+            $fcf_localloop_type = '';
+            $fcf_flow_status = '';
+        }
+
+    }
+
+	$query = "insert into fus_conn_feasibility (FCF_FEASIBILITY_ID,FCF_PROVISION_TYPE,FCF_LINK_ID,FCF_TYPE_OF_SER,FCF_PORT_HANDOFF,FCF_CONT_NAME,FCF_ADDRESS1,FCF_ADDRESS2,FCF_ADDRESS3,FCF_STATE,FCF_CITY,FCF_PIN,FCF_PHONE1,FCF_PHONE2,FCF_STD_CODE,FCF_LANDLINE_NO,FCF_EMAIL,FCF_PORT_BW,FCF_PORT_BW_TYPE,FCF_NEW_BW,FCF_NEW_BW_TYPE,FCF_BUILD_TERRACE,FCF_LATITUDE,FCF_LONGITUDE,FCF_FEASIBLITY_STUDY,FCF_SPOKEN_NAME,FCF_SPOKEN_CONTNO,FCF_SPOKEN_DATE,FCF_CREATED_BY,FCF_CREATED_ON,FCRC_ID,FCF_LOCALLOOP_TYPE,FCF_FLOW_STATUS,FCF_SIFYONNET_FIBER,FCF_STATUS_FIBER,FCF_STATUS,fcf_party_number,FCF_OFF_BUILDING_NAME,FCF_OFF_BUILD_FLOORS,FCF_OFF_LOCATED,FCF_PERM_AVAILABLE,FCF_PASSAGE_AVAILABLE,FCF_CONT_NAME_SURVEY,FCF_CONT_NUMBER_SURVEY) values(FUS_CONN_FEASIBILITY_SEQ.nextval,'".$FCF_PROVISION_TYPE."','".$FCFLINK_ID."','','','".$FCF_CONT_NAME."','".$FCF_ADDRESS1."','".$FCF_ADDRESS2."','".$FCF_ADDRESS3."','".$FCF_STATE."','".$FCF_CITY."','".$FCF_PIN."','".$FCF_PHONE1."','".$FCF_PHONE2."','".$FCF_STD_CODE."','".$FCF_LANDLINE_NO."','".$FCF_EMAIL."','".$FCF_PORT_BW."','".$FCF_PORT_BW_TYPE."','".$FCF_NEW_BW."','".$FCF_NEW_BW_TYPE."','".$FCF_BUILD_TERRACE."','".$FCF_LATITUDE."','".$FCF_LONGITUDE."','','','','','customer portal',sysdate,'".$fcrc_id."','".$fcf_localloop_type."','".$fcf_flow_status."','".$fcf_sifyonnet_fiber."','".$fcf_status_fiber."','Y','".$party_number."','".$FCF_OFF_BUILDING_NAME."','".$FCF_OFF_BUILD_FLOORS."','".$FCF_OFF_LOCATED."','".$FCF_PERM_AVAILABLE."','".$FCF_PASSAGE_AVAILABLE."','".$FCF_CONT_NAME_SURVEY."','".$FCF_CONT_NUMBER_SURVEY."')"; 
+	$rslt = DB::ExecuteQuery($query); 
+
+        $feasid_query="SELECT max(FCF_FEASIBILITY_ID) as feas_id FROM fus_conn_feasibility WHERE  FCRC_ID = '".$fcrc_id."' and FCF_STATUS = 'Y'";
+        $feasid_result=DB::ExecuteQuery($feasid_query); 
+        $feas_id = $feasid_result[0]['FEAS_ID'];
+
+        // Get customer Email & Sales Email
+        $cust_email_query = "select CUSTOMER_EMAILID,SALES_EMAILID from bfsi_customers where account_number = '".$customer_number."' ";
+        $cust_email_rslt = DB::ExecuteQuery($cust_email_query);
+        $customer_email = $cust_email_rslt[0]['CUSTOMER_EMAILID'];
+        $sales_email = $cust_email_rslt[0]['SALES_EMAILID'];
+        $to = $customer_email.','.$sales_email;
+        $combind_address = $FCF_ADDRESS1.$FCF_ADDRESS2.$FCF_ADDRESS3;
+         $feas_data = array("feasibility_id"=>$feas_id,"customer_name"=>$customer_name,"address"=>$combind_address,"city"=>$FCF_CITY,"rasied_date"=>date('d-m-Y'),"bandwidth"=>$FCF_NEW_BW.' '.$FCF_NEW_BW_TYPE,"status"=>"Inprogress");
+        send_mail($to,$feas_data);
+
+	echo json_encode(array("status"=>200,"msg"=>"Customer Form Inserted Successfully",'sessionId'=>$sessionId,'feas_id'=>$feas_id));
+	
+
+}elseif($vAction =='datalisting'){
+    //print_r($_REQUEST); exit;
+    extract($_REQUEST);
+    $_SESSION['count_status'] = $count_status;
+    $_SESSION['status'] = $status;
+    $_SESSION['view_page_active'] = 'no';
+    $LastMile_Type_cond = '';
+    if($count_status == 'TOT_W'){
+        $LastMile_Type_cond = " and upper(cf.fcf_localloop_type) ='WIRELESS' ";
+    }elseif($count_status == 'TOT_F'){
+        $LastMile_Type_cond = " and upper(cf.fcf_sifyonnet_fiber) ='FIBER' ";
+    }elseif($count_status == 'INP_W'){
+        $LastMile_Type_cond = " and bb.fcf_feasibility_id is null and cf.fcf_localloop_type is not null ";
+    }elseif($count_status == 'INP_F'){
+        $LastMile_Type_cond = " and fib.fcf_feasibility_id is null and cf.fcf_sifyonnet_fiber is not null ";
+    }elseif($count_status == 'COM_W'){
+        $LastMile_Type_cond = " and bb.fcf_feasibility_id is not null ";
+    }elseif($count_status == 'COM_F'){
+        $LastMile_Type_cond = " and fib.fcf_feasibility_id is not null ";
+    }
+
+    $feas_query = "select cf.FCF_FEASIBILITY_ID,fcf_status,
+    crc.FCRC_CUST_NAME,cf.FCF_PORT_BW,cf.FCF_PORT_BW_TYPE, cf.FCF_CITY,cf.FCF_ADDRESS1,cf.FCF_ADDRESS2,
+    cf.FCF_ADDRESS3,bb.fcfb_mast_height,bb.fcfb_mast_type,bb.fcfb_mast_model,bb.fcfb_building_height,
+    case when upper(bb.fcfb_wireless_option) in 
+    ('FEASIBLE-EXISTING SETUP','FEASIBLE WITH EXISTING AP','FEASIBLE WITH NEW AP','FEASIBLE ON ETHERNET DROP') then 'Feasible'
+    when upper(bb.fcfb_wireless_option) in ('SECTORS TO ADD / OPTIMIZE','BACKHAUL TO UPGRADE','HIGH BANDWIDTH REQUEST','LONG DISTANCE') then
+        'Technically Feasible'
+        when upper(bb.fcfb_wireless_option) = 'NETWORK NOT PRESENT' then 'Site currently not under ONNET coverage'
+        when upper(bb.fcfb_wireless_option) in('LOS - TERRAIN OBSTRUCTION','LOS - BUILDING / TREE OBSTRUCTION') then 'Site having building / terrain block'
+            when upper(bb.fcfb_wireless_option) = 'REJECTION' then 'Given details not clear'
+            else 'Assigned'
+            end as wsg_status,
+            case when upper(fib.fcff_fibre_selection) in ('FEASIBLE','FEASIBLE ON ETHERNET DROP') then 'Feasible'
+            when upper(fib.fcff_fibre_selection) = 'ISSUE' then 'Sify currently not under ONNET coverage' else 'Assigned' 
+                end fib_staus,
+                case when upper(cf.fcf_localloop_type) = 'WIRELESS' and upper(cf.fcf_sifyonnet_fiber) is null then 'Wireless'
+                when upper(cf.fcf_sifyonnet_fiber) = 'FIBER' and upper(cf.fcf_localloop_type) is null then 'Fiber'
+                when upper(cf.fcf_sifyonnet_fiber) = 'FIBER' and upper(cf.fcf_localloop_type) = 'WIRELESS' then 'Wireless / Fiber'
+                    end as lastmile,b.account_number,bb.FCFB_CREATED_ON as W_close_date,fib.FCFF_CREATED_ON as F_close_date, cf.FCF_CREATED_ON as create_date
+    from apps.hz_parties@fusion2sfa a , apps.HZ_CUST_ACCOUNTS_ALL@fusion2sfa b,  
+    fus_conn_req_cust crc,fus_conn_feasibility cf
+    left join fus_conn_fto_bb bb on bb.fcf_feasibility_id = cf.fcf_feasibility_id
+    left join fus_conn_fto_fiber fib on fib.fcf_feasibility_id = cf.fcf_feasibility_id
+    where a.party_id = b.party_id and a.party_number = crc.fcrc_cust_id and cf.FCRC_ID = crc.FCRC_ID /*and fcf_status = 'Y'*/
+    and FCRC_CUST_TYPE = 'CUST_PORTAL' and b.account_number = '".$customer_number."' 
+    and rownum < 100 ".$LastMile_Type_cond." order by FCF_FEASIBILITY_ID asc";
+
+
+    //echo $feas_query; exit;
+    $feas_result = DB::ExecuteQuery($feas_query);
+    //print_r($feas_result); exit;
+
+    
+    foreach($feas_result as $val){
+        $htmldata .= '<tr style="font-size: 14px;">             
+        <td width="50px">'.$val['FCF_FEASIBILITY_ID'].'</td>
+        <td width="20px">'.$val['FCF_PORT_BW'].' '.$val['FCF_PORT_BW_TYPE'].'</td>
+        <td width="60px">'.$val['FCF_CITY'].'</td>
+        <td width="200px">'.$val['FCF_ADDRESS1'].$val['FCF_ADDRESS2'].$val['FCF_ADDRESS3'].'</td>
+        <td width="60px">'.$val['FCFB_MAST_HEIGHT'].'</td>
+        <td width="60px">'.$val['FCFB_MAST_TYPE'].'</td>
+        <td width="60px">'.$val['FCFB_MAST_MODEL'].'</td>
+        <td width="60px">'.$val['FCFB_BUILDING_HEIGHT'].'</td>';
+        if($status == 'W'){
+            $htmldata .= '<td width="60px">'.$val['WSG_STATUS'].'</td>
+                          <td width="60px">'.$val['CREATE_DATE'].'</td>
+                          <td width="60px">'.$val['W_CLOSE_DATE'].'</td>';
+        }elseif($status == 'F'){
+            $htmldata .= '<td width="60px">'.$val['FIB_STAUS'].'</td>
+                          <td width="60px">'.$val['CREATE_DATE'].'</td>
+                          <td width="60px">'.$val['F_CLOSE_DATE'].'</td>';
+        }
+        //$htmldata .= '<td width="60px">'.$val['LASTMILE'].'</td>';
+
+        $htmldata .= ' <td width="50px"><a href="customer_feas_view.php?feas_id='.$val['FCF_FEASIBILITY_ID'].'&sessionId='.$sessionId.'" class="btn btn-primary add-button" style="margin-right: 5px;"><i class="fa fa-eye" aria-hidden="true"></i></a><a href="customer_feas_pdfgen.php?feas_id='.$val['FCF_FEASIBILITY_ID'].'&sessionId='.$sessionId.'" class="btn btn-primary add-button"><i class="fa fa-file-pdf-o" style="font-size:18px;color:white"></i></a></td>
+        </tr>';
+
+        
+    }
+    //print_r($htmldata); exit;
+    if($count_status!=''){
+        echo json_encode(array("htmldata"=>$htmldata));
+    }else{
+        session_unset();
+        echo json_encode(array("htmldata"=>array()));
+    }
+    
+}
+
+function send_mail($to,$feas_data){
+
+    // Template Start Here
+        
+        $strMailBody = "<html><head></head><body><br><table style='font-size:9pt;font-family:Arial,Verdana;color:#333333;'cellpadding='0' cellspacing='0' border='0' width='790px'>
+        Dear Team <br /><br />
+        The request raised for the below mentioned customer has been Resolved as - Feasible <br /><br />
+        Feasibility request Raised Date : ".date('d-m-Y')." <br /><br />
+        Feasibility request completed by : L2 <br /><br />
+
+        <table style='width:auto;' border='1' cellpadding='4' cellspacing='0'>
+        <tr style='background:#849813;color:#fff;'>
+        <th width='10px' style='font-weight:bold;align:left;' colspan='4'>FEASIBILITY REQUEST DETAILS:</th>
+        </tr>
+        <tr>
+            <th width='300px' style='font-weight:bold;width:200px;text-align:left'>FEASIBILITY ID</th>
+            <td width='300px' style='text-align:left;'>".$feas_data['feasibility_id']."</td> 
+        </tr>
+        <tr>
+            <th width='300px' style='font-weight:bold;width:200px;text-align:left;'>CUSTOMER NAME</th>
+            <td width='300px' style='text-align:left'>".$feas_data['customer_name']."</td> 
+        </tr>
+
+        <tr>
+            <th width='300px' style='font-weight:bold;width:200px;text-align:left;'>ADDRESS</th>
+            <td width='300px' style='text-align:left'>".$feas_data['address']."</td> 
+        </tr>
+
+        <tr>
+            <th width='300px' style='font-weight:bold;width:200px;text-align:left;'>CITY</th>
+            <td width='300px' style='text-align:left'>".$feas_data['city']."</td> 
+        </tr>
+
+        <tr>
+            <th width='300px' style='font-weight:bold;width:200px;text-align:left;'>RAISED DATE</th>
+            <td width='300px'  style='text-align:left'>".$feas_data['rasied_date']."</td> 
+        </tr>
+
+        <tr>
+            <th width='300px' style='font-weight:bold;width:200px;text-align:left;'>BAND WIDTH</th>
+            <td width='300px' style='text-align:left'>".$feas_data['bandwidth']."</td> 
+        </tr>
+
+        <tr>
+            <th width='300px' style='font-weight:bold;width:200px;text-align:left;'>STATUS</th>
+            <td width='300px' style='text-align:left'>".$feas_data['status']."</td> 
+        </tr>";
+
+        $strMailBody .='</table>	
+                    </table></body></html><br /><br />';
+
+        $strMailBody .="Thanks <br />
+        Fusion support <br />
+        Sify Technologies Limited."; 
+
+        //echo $strMailBody; exit;
+
+    /////////////////////////
+    $mail_subject = "Feasibility Request Raised - (".$feas_data['feasibility_id'].")";
+
+	$headers  = 'MIME-Version: 1.0' . "\r\n";
+	$headers .= 'Content-type: text/html; charset=iso-8859-1' . "\r\n";
+	$headers .= 'From: SifyApp Alerts <sifyapp.alerts@sifycorp.com>' . "\r\n";
+    $headers .= "Bcc: fusion.support@sifycorp.com\r\n";
+	//$headers .= 'Cc: '.$cc;
+
+	mail($to, $mail_subject, $strMailBody, $headers,'-f alert@sify.net');
+}
+
+?>
+
+
+

@@ -1,0 +1,3 @@
+https://apps.sify.net/tmp/finance/data/send_to_cust_mail_new.php
+
+https://apps.sify.net/tmp/finance/data/send_to_dc_cust_mail.php
